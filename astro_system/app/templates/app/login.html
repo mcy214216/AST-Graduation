@@ -1,0 +1,15 @@
+{% extends "app/base.html" %}
+{% block title %}登录 - 天文暗弱目标检测与预警系统{% endblock %}
+{% block content %}
+<div class="card" style="max-width:420px;margin:60px auto;">
+  <h2>系统登录</h2>
+  {% if error %}<div class="msg error">{{ error }}</div>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <p><label>用户名<br><input type="text" name="username" required style="width:96%;"></label></p>
+    <p><label>密码<br><input type="password" name="password" required style="width:96%;"></label></p>
+    <button class="btn" type="submit">登录</button>
+  </form>
+  <p class="meta" style="margin-top:16px;">默认账号：管理员 admin / admin123456，分析员 analyst / analyst123456</p>
+</div>
+{% endblock %}

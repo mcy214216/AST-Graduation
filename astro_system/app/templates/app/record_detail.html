@@ -1,0 +1,84 @@
+{% extends "app/base.html" %}
+{% block title %}检测详情 #{{ record.id }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>检测详情 #{{ record.id }}</h2>
+  <p class="meta">
+    用户：{{ record.user.username|default:"-" }}　时间：{{ record.created_at|date:"Y-m-d H:i:s" }}　
+    自动域：{{ record.domain_auto }}　最终域：{{ record.domain }}
+    {% if record.domain_overridden %}（已人工覆盖）{% endif %}
+  </p>
+  <p>模型：{{ record.model_name }}　imgsz：{{ record.imgsz }}　状态：{{ record.status }}　耗时：{{ record.elapsed_ms }} ms</p>
+  <p>目标数：{{ record.n_objects }}　告警数：{{ record.n_alerts }}　最高等级：
+    {% if record.max_level %}<span class="tag {{ record.max_level }}">{{ record.max_level }}</span>{% else %}-{% endif %}
+  </p>
+  {% if record.error_message %}<div class="msg error">{{ record.error_message }}</div>{% endif %}
+  <p>
+    <a class="btn gray" href="{% url 'record_export' record.id %}?format=csv">导出 CSV</a>
+    <a class="btn gray" href="{% url 'record_export' record.id %}?format=json">导出 JSON</a>
+    <a class="btn gray" href="{% url 'record_list' %}">返回列表</a>
+    {% if is_admin_role %}
+    <form method="post" action="{% url 'record_delete' record.id %}" class="inline"
+          onsubmit="return confirm('确认删除该记录及其告警和图像文件？');">
+      {% csrf_token %}
+      <button class="btn red" type="submit">删除记录</button>
+    </form>
+    {% endif %}
+  </p>
+</div>
+
+<div class="card">
+  <h3>图像</h3>
+  <p>
+    {% if record.original_image %}<div><b>原图</b><br><img class="thumb" src="{{ record.original_image.url }}"></div>{% endif %}
+    {% if record.processed_image %}<div style="margin-top:16px;"><b>预处理图</b><br><img class="thumb" src="{{ record.processed_image.url }}"></div>{% endif %}
+    {% if record.result_image %}<div style="margin-top:16px;"><b>检测叠加图</b><br><img class="thumb" src="{{ record.result_image.url }}"></div>{% endif %}
+  </p>
+</div>
+
+<div class="card">
+  <h3>告警列表</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th><th>等级</th><th>置信度</th><th>SNR</th><th>尺寸px</th><th>对比度</th>
+        <th>暗弱</th><th>框(x1,y1,x2,y2)</th><th>确认状态</th><th>备注</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in alerts %}
+      <tr>
+        <td>{{ a.id }}</td>
+        <td><span class="tag {{ a.level }}">{{ a.level }}</span></td>
+        <td>{{ a.confidence|floatformat:4 }}</td>
+        <td>{{ a.snr|floatformat:2|default:"-" }}</td>
+        <td>{{ a.size_px|floatformat:2|default:"-" }}</td>
+        <td>{{ a.contrast|floatformat:3|default:"-" }}</td>
+        <td>{{ a.is_weak|yesno:"是,否" }}</td>
+        <td>{{ a.bbox_x1|floatformat:1 }}, {{ a.bbox_y1|floatformat:1 }}, {{ a.bbox_x2|floatformat:1 }}, {{ a.bbox_y2|floatformat:1 }}</td>
+        <td>
+          {% if a.is_confirmed %}
+            已确认（{{ a.confirmed_by.username|default:"-" }}，{{ a.confirmed_at|date:"Y-m-d H:i" }}）
+          {% else %}
+            未确认
+          {% endif %}
+        </td>
+        <td>
+          {% if not a.is_confirmed %}
+          <form method="post" action="{% url 'alert_confirm' a.id %}">
+            {% csrf_token %}
+            <input type="text" name="remark" placeholder="备注" style="width:100px;">
+            <button class="btn" type="submit">确认</button>
+          </form>
+          {% else %}
+            {{ a.remark|default:"-" }}
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="10">暂无告警</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

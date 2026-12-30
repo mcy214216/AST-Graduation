@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}天文暗弱目标检测与预警系统{% endblock %}</title>
+  <style>
+    body { margin:0; font-family: -apple-system, "Microsoft YaHei", sans-serif; background:#f5f7fa; color:#222; }
+    header { background:#1f2d3d; color:#fff; padding:10px 24px; display:flex; align-items:center; justify-content:space-between; }
+    header a { color:#dfe6ec; text-decoration:none; margin-right:18px; }
+    header a:hover { color:#fff; }
+    .brand { font-weight:700; margin-right:28px; }
+    .container { max-width:1180px; margin:24px auto; padding:0 20px; }
+    .card { background:#fff; border-radius:8px; box-shadow:0 1px 4px rgba(0,0,0,.08); padding:20px; margin-bottom:20px; }
+    table { width:100%; border-collapse:collapse; font-size:14px; }
+    th, td { border-bottom:1px solid #e5eaf1; padding:8px 10px; text-align:left; }
+    th { background:#f0f4f8; }
+    .btn { display:inline-block; padding:6px 12px; border-radius:4px; background:#2d6cdf; color:#fff; text-decoration:none; border:none; cursor:pointer; font-size:14px; }
+    .btn.gray { background:#7a889b; }
+    .btn.red { background:#d64545; }
+    .msg { padding:8px 12px; border-radius:4px; margin-bottom:12px; }
+    .msg.error { background:#ffe9e9; color:#a33; }
+    .msg.success { background:#e8f8ee; color:#1f7a45; }
+    .msg.warning { background:#fff6e0; color:#8a5a00; }
+    .msg.info { background:#eaf2ff; color:#24548f; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:10px; font-size:12px; color:#fff; }
+    .tag.severe { background:#d64545; } .tag.alert { background:#e69500; } .tag.watch { background:#3c9a5f; } .tag.unknown { background:#888; }
+    .meta { color:#667; font-size:13px; }
+    .thumb { max-width:100%; max-height:480px; border:1px solid #ddd; }
+    form.inline { display:inline; }
+    input[type=text], input[type=password], input[type=number], select { padding:6px 8px; border:1px solid #ccc; border-radius:4px; }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <span class="brand">天文暗弱目标检测与预警系统</span>
+    {% if user.is_authenticated %}
+      {% if is_admin_role %}
+        <a href="{% url 'record_list' %}">全部记录</a>
+        <a href="{% url 'manage_users' %}">用户管理</a>
+        <a href="{% url 'manage_configs' %}">阈值配置</a>
+        <a href="{% url 'manage_models' %}">模型管理</a>
+        <a href="{% url 'manage_logs' %}">操作日志</a>
+        <a href="/admin/">Django 管理</a>
+      {% else %}
+        <a href="{% url 'upload' %}">上传检测</a>
+        <a href="{% url 'record_list' %}">我的记录</a>
+      {% endif %}
+    {% endif %}
+  </div>
+  <div>
+    {% if user.is_authenticated %}
+      <span style="margin-right:12px;">{{ user.username }}（{{ role_label }}）</span>
+      <form class="inline" method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button class="btn gray" type="submit">退出</button>
+      </form>
+    {% endif %}
+  </div>
+</header>
+<div class="container">
+  {% if messages %}
+    {% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
+  {% endif %}
+  {% block content %}{% endblock %}
+</div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{% extends "app/base.html" %}
+{% block title %}上传检测{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>图像检测</h2>
+  {% if error %}<div class="msg error">{{ error }}</div>{% endif %}
+  {% if form.errors %}<div class="msg error">{{ form.errors }}</div>{% endif %}
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <p>图像文件：{{ form.image }}</p>
+    <p>检测域：{{ form.domain_override }} <span class="meta">（自动识别失败时可手动指定）</span></p>
+    <fieldset style="border:1px solid #e5eaf1;border-radius:6px;padding:12px;margin:12px 0;">
+      <legend>LAMOST 预处理参数（仅 LAMOST 域生效）</legend>
+      <p>背景 sigma：{{ form.bg_sigma }}　饱和阈值：{{ form.sat_thresh }}　asinh k：{{ form.asinh_k }}　{{ form.denoise }} 轻度去噪</p>
+    </fieldset>
+    <button class="btn" type="submit">开始检测</button>
+  </form>
+</div>
+{% endblock %}
