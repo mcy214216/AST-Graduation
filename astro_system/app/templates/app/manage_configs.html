@@ -1,0 +1,38 @@
+{% extends "app/base.html" %}
+{% block title %}系统配置{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>阈值与系统配置</h2>
+  <p class="meta">
+    三级阈值需满足 0 ≤ watch ≤ alert ≤ severe ≤ 1；imgsz 为 32 的倍数。
+    保存后新提交的检测立即使用新配置（正在执行的检测不受影响）。
+  </p>
+
+  <form method="post">
+    {% csrf_token %}
+    <table>
+      <thead><tr><th>配置项</th><th>值</th><th>说明</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td><code>{{ row.cfg.key }}</code></td>
+          <td>
+            {% if row.is_bool %}
+              <select name="cfg_{{ row.cfg.key }}">
+                <option value="true" {% if row.is_true %}selected{% endif %}>true</option>
+                <option value="false" {% if not row.is_true %}selected{% endif %}>false</option>
+              </select>
+            {% else %}
+              <input type="text" name="cfg_{{ row.cfg.key }}" value="{{ row.cfg.value }}"
+                     style="width:160px;" {% if row.is_num %}inputmode="decimal"{% endif %}>
+            {% endif %}
+          </td>
+          <td class="meta">{{ row.cfg.description }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p><button class="btn" type="submit">保存全部配置</button></p>
+  </form>
+</div>
+{% endblock %}

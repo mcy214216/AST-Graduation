@@ -1,0 +1,48 @@
+{% extends "app/base.html" %}
+{% block title %}操作日志{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>操作日志 <span class="meta" style="font-weight:400;font-size:14px;">共 {{ total }} 条{% if total > 300 %}，仅显示最近 300 条{% endif %}</span></h2>
+  <form method="get" style="margin-bottom:12px;">
+    动作：
+    <select name="action">
+      <option value="">全部</option>
+      {% for a in actions %}
+        <option value="{{ a }}" {% if filters.action == a %}selected{% endif %}>{{ a }}</option>
+      {% endfor %}
+    </select>
+    结果：
+    <select name="result">
+      <option value="">全部</option>
+      {% for r in results %}
+        <option value="{{ r }}" {% if filters.result == r %}selected{% endif %}>{{ r }}</option>
+      {% endfor %}
+    </select>
+    关键字：<input type="text" name="q" value="{{ filters.q }}" placeholder="用户名或详情">
+    <button class="btn gray" type="submit">筛选</button>
+    <a class="btn gray" href="{% url 'manage_logs' %}">重置</a>
+  </form>
+
+  <table>
+    <thead>
+      <tr><th>ID</th><th>时间</th><th>用户</th><th>动作</th><th>对象</th><th>结果</th><th>IP</th><th>详情</th></tr>
+    </thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td>{{ log.id }}</td>
+        <td>{{ log.created_at|date:"Y-m-d H:i:s" }}</td>
+        <td>{{ log.user.username|default:"-" }}</td>
+        <td>{{ log.action }}</td>
+        <td>{{ log.target_type }}{% if log.target_id %}#{{ log.target_id }}{% endif %}</td>
+        <td>{{ log.result }}</td>
+        <td>{{ log.ip_address|default:"-" }}</td>
+        <td>{{ log.detail }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8">暂无日志</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "app/base.html" %}
+{% block title %}模型管理{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>模型元信息管理</h2>
+  <p class="meta">
+    每个检测域只启用一个模型。切换后模型缓存会立即清空，下一次检测使用新模型。
+    实际推理 imgsz 以「阈值配置」中的 deepspace_imgsz / lamost_imgsz 为准，下表为模型元信息中的默认值。
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>名称</th><th>域</th><th>默认imgsz</th><th>参数M</th><th>GFLOPs</th>
+        <th>权重存在</th><th>当前启用</th><th>指标摘要</th><th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td>{{ row.m.name }}</td>
+        <td>{{ row.m.domain }}</td>
+        <td>{{ row.m.imgsz }}</td>
+        <td>{{ row.m.params_m|default:"-" }}</td>
+        <td>{{ row.m.gflops|default:"-" }}</td>
+        <td>{{ row.exists|yesno:"是,否" }}</td>
+        <td>{{ row.m.is_active|yesno:"是,否" }}</td>
+        <td class="meta">{{ row.metrics_text }}</td>
+        <td>
+          {% if not row.m.is_active %}
+          <form method="post" class="inline">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="activate">
+            <input type="hidden" name="model_id" value="{{ row.m.id }}">
+            <button class="btn" type="submit" {% if not row.exists %}disabled{% endif %}>设为启用</button>
+          </form>
+          {% else %}
+          <span class="meta">已启用</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="9">暂无模型元信息</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="meta">权重路径如需修改，可在 <a href="/admin/app/modelmeta/">Django 管理</a> 中编辑，或使用 <code>python manage.py init_system</code> 同步默认模型。</p>
+</div>
+{% endblock %}
